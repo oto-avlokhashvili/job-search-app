@@ -25,11 +25,11 @@
     { "name": "JOB_LIMITER", "namespace_id": "1002", "simple": { "limit": 45, "period": 60 } }
   ],
 
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
 
-  // Once it works on the workers.dev address, the domain (after removing it from Railway):
-  // "routes": [
-  //   { "pattern": "jobup.ge", "custom_domain": true },
-  //   { "pattern": "www.jobup.ge", "custom_domain": true }
-  // ]
+  // The site's domain (Cloudflare creates the DNS records; delete the old Railway ones first)
+  "routes": [
+    { "pattern": "jobup.ge", "custom_domain": true },
+    { "pattern": "www.jobup.ge", "custom_domain": true }
+  ]
 }
