@@ -22,6 +22,9 @@
         </span>
       </div>
     </div>
+    @if (j.descriptionMatch) {
+      <span class="desc-match" tabindex="0" role="img" [attr.aria-label]="descriptionHint" [attr.data-tip]="descriptionHint" (click)="$event.preventDefault(); $event.stopPropagation()">!</span>
+    }
     <app-favorite-button class="card-fav" [jobId]="j.id" />
     <div class="card-chevron-wrap">
       <span class="material-symbols-outlined">chevron_right</span>

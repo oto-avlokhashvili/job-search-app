@@ -39,6 +39,9 @@ export interface Job {
   page?: number;
   salaryRange?: string;
   match?: number;
+  /** Search: where the words were found. 'description' = only in the vacancy text, not the title
+   *  (the API lists those after every title match) */
+  matchedIn?: 'title' | 'description';
   description?: string;
   requirements?: string;
   source?: string;
@@ -92,5 +95,7 @@ export interface VacancyItem {
   link: string;
   companyLogo?: string | null;
   companyKey?: string | null;
+  /** Search: found only in the description, not the title (shown with a yellow warning) */
+  descriptionMatch?: boolean;
 }
 

@@ -23,6 +23,7 @@ export function toVacancyItem(job: Job & { match?: number }): VacancyItem {
     link: job.link || '/jobs',
     companyLogo: job.companyLogo ?? null,
     companyKey: job.companyKey ?? null,
+    descriptionMatch: job.matchedIn === 'description',
   };
 }
 
@@ -49,5 +50,6 @@ export class VacancyCard {
   protected readonly sourceIcons = SOURCE_ICONS;
   protected readonly sourceLabel = sourceLabel;
   protected readonly hasSalary = hasSalary;
+  protected readonly descriptionHint = 'ძიების დროს ხელოვნურმა ინტელექტმა შესაძლოა დაუშვას შეცდომები';
   protected status = computed(() => deadlineStatus(this.job().deadline, this.job().publishDate));
 }

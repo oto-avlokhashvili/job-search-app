@@ -299,3 +299,66 @@
     flex-shrink: 0;
   }
 }
+
+// Search: the words were found only in the description, not the title. Yellow "!" with a tooltip.
+.desc-match {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #facc15;
+  color: #422006;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: help;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.25);
+
+  // Tooltip, under the circle and growing leftwards so it never runs out of the card's right edge
+  &::after {
+    content: attr(data-tip);
+    position: absolute;
+    z-index: 9999;
+    top: calc(100% + 8px);
+    right: -6px;
+    width: max-content;
+    max-width: 230px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #1f2937;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity 0.15s ease, translate 0.15s ease;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+// A card whose tooltip is open rises above its neighbours (later cards would otherwise paint over it)
+:host {
+  position: relative;
+}
+
+:host:has(.desc-match:hover),
+:host:has(.desc-match:focus-visible) {
+  z-index: 1000;
+}
+
+.desc-match {
+  z-index: 50;
+}
