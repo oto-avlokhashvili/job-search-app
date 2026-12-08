@@ -188,7 +188,7 @@
 
     <!-- The stage. Desktop: a phone with cards around it; phones: one full-width phone with the
          cards inside its screen -->
-    <div #heroStage class="hero-stage" [class.searching]="!!resultsMode()" [style.--search-phone-h.px]="searchPhoneHeight()">
+    <div #heroStage class="hero-stage" [class.searching]="!!resultsMode()" [class.opened]="phoneOpen()" [style.--search-phone-h.px]="searchPhoneHeight()">
       <!-- Dashed connectors (desktop). Each one stretches across the gap between a card and the phone,
            which grows with the screen: an S-curve in a 100×100 box, the arrowhead a CSS triangle. -->
       <span class="stage-link l-left-top" aria-hidden="true">

@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, DestroyRef, ElementRef, HostListener, inject, OnInit, PLATFORM_ID, QueryList, signal, ViewChild, ViewChildren } from '@angular/core';
+import { afterNextRender, Component, computed, effect, DestroyRef, ElementRef, HostListener, inject, OnInit, PLATFORM_ID, QueryList, signal, ViewChild, ViewChildren } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { PublicCvModal } from '../public-cv-modal/public-cv-modal';
@@ -179,6 +179,10 @@ export class Home implements OnInit {
     this.resultsScroll.attach(ref?.nativeElement);
   }
 
+  /** Desktop: true once the phone has finished unfolding. From then on it grows with its results and the
+   *  whole page scrolls (see home.scss), instead of the list scrolling inside a fixed-height phone. */
+  phoneOpen = signal(false);
+
   readonly logos = new CompanyLogos();
   /** The newest vacancies, shown in the seeker preview */
   latestLoading = signal(true);
@@ -190,6 +194,17 @@ export class Home implements OnInit {
   readonly jobUpLogo = JOBUP_LOGO;
 
   constructor() {
+    let openTimer: ReturnType<typeof setTimeout> | undefined;
+    effect(() => {
+      const searching = !!this.resultsMode();
+      clearTimeout(openTimer);
+      if (!searching) this.phoneOpen.set(false);
+      else if (!this.phoneOpen()) openTimer = setTimeout(() => {
+        this.phoneOpen.set(true);
+        setTimeout(() => this.observeMore(), 50);
+      }, 950);
+    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(openTimer));
     inject(DestroyRef).onDestroy(() => {
       this.quickRow.destroy();
       this.popularRow.destroy();
@@ -297,12 +312,19 @@ export class Home implements OnInit {
   // ── Infinite scroll: a sentinel under the results loads the next page when it comes into view ──
   private moreObserver?: IntersectionObserver;
   private sentinelVisible = false;
+  private sentinelEl?: HTMLElement;
   @ViewChild('moreSentinel') set moreSentinel(ref: ElementRef<HTMLElement> | undefined) {
+    this.sentinelEl = ref?.nativeElement;
+    this.observeMore();
+  }
+
+  /** (Re)starts watching the sentinel. Called again once the phone has opened: the scroller changes then */
+  private observeMore() {
     this.moreObserver?.disconnect();
     this.sentinelVisible = false;
-    const el = ref?.nativeElement;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    // Desktop: the results scroll inside the phone; phones: in the page
+    const el = this.sentinelEl;
+    if (!el || !el.isConnected || typeof IntersectionObserver === 'undefined') return;
+    // Desktop with the phone still unfolding: the results scroll inside it; once open (and on phones) the page does
     const body = el.closest<HTMLElement>('.screen-body');
     const scrolls = body && /(auto|scroll)/.test(getComputedStyle(body).overflowY);
     this.moreObserver = new IntersectionObserver(

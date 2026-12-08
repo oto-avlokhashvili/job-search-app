@@ -1623,3 +1623,148 @@ $ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
     height: calc(var(--search-phone-h, 640px) + var(--foot-h, 0px) + 110px + var(--phone-lift));
   }
 }
+
+// ── Desktop search: the phone unfolds, like a foldable ──
+// Idle it is the closed phone. A search fades everything around it away (cards, connectors, disc) and
+// opens it to the full width of the stage, whose edges line up with the header's logo and login button.
+// The city / "salary only" filters are already inside its screen (phone-filters). Results sit two per
+// row. Closing plays it all back.
+@media (min-width: 992px) {
+  .home-main .hero-stage.searching {
+    --search-phone-half: 50%;
+
+    .phone {
+      border-radius: 34px;
+      transition:
+        width 0.9s $ease-smooth,
+        height 0.9s $ease-smooth,
+        left 0.9s $ease-smooth,
+        top 0.9s $ease-smooth,
+        border-radius 0.9s $ease-smooth,
+        box-shadow 0.9s ease;
+    }
+
+    .phone-screen {
+      border-radius: 24px;
+    }
+
+    // The camera island has no place on an open foldable
+    .phone-island {
+      opacity: 0;
+    }
+
+    .float-card,
+    .stage-link,
+    .stage-orb {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      // The entrance animation's "both" fill would hold them at full opacity
+      animation: none;
+      transition: opacity 0.35s ease, visibility 0s 0.35s;
+    }
+
+    .stage-orb {
+      scale: 0.9;
+    }
+
+    // Two vacancies per row, now that the screen is wide
+    .screen-body .results-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .hero-stage .phone {
+    border-radius: 48px;
+  }
+
+  .hero-stage .phone-island {
+    transition: opacity 0.4s ease;
+  }
+
+  .hero-stage {
+    .float-card {
+      transition:
+        transform 0.25s $ease-smooth,
+        border-color 0.2s ease,
+        box-shadow 0.25s ease,
+        opacity 0.4s ease,
+        top 0.7s $ease-smooth,
+        left 0.7s $ease-smooth,
+        right 0.7s $ease-smooth,
+        width 0.7s $ease-smooth;
+    }
+
+    .stage-link {
+      transition: opacity 0.4s ease, top 0.7s $ease-smooth, height 0.7s $ease-smooth,
+        left 0.7s $ease-smooth, right 0.7s $ease-smooth;
+    }
+  }
+}
+
+// ── Desktop search: the open phone, and the whole page scrolling ──
+// The phone is in the stage's flow on desktop (centred by auto margins, lifted by `top`), idle and
+// searching alike, so a search only animates its width/height: nothing swaps between absolute and
+// relative positioning, so nothing jumps while the results load. Its bottom edge stays where it is
+// (the bottom of the window, less the lift).
+// Once it has unfolded (.opened, set by Home.phoneOpen) it stops being a fixed-height window: it grows
+// with its results, the hero lets go of its one-screen height and the page scrolls (the phones'
+// layout). Infinite scroll follows the page (Home.observeMore).
+@media (min-width: 992px) {
+  .home-main .hero-stage {
+    --phone-lift: 0px;
+
+    @media (min-width: 1180px) {
+      --phone-lift: 46px;
+    }
+
+    @media (min-width: 1180px) and (max-height: 1000px) {
+      --phone-lift: 14px;
+    }
+
+    .phone {
+      position: relative;
+      left: auto;
+      margin: 0 auto;
+    }
+  }
+
+  .home-main .hero-stage.searching {
+    .phone {
+      top: calc(-1 * var(--phone-lift));
+      width: 100%;
+      height: var(--search-phone-h, 640px);
+      mask-image: none;
+      box-shadow: none; // no glow around the open phone
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-screen {
+      flex: 1;
+      min-height: 0;
+      height: auto;
+    }
+  }
+
+  .home-main .hero-section:has(.hero-stage.opened) {
+    height: auto;
+  }
+
+  .home-main .hero-stage.searching.opened {
+    height: auto;
+    min-height: var(--search-phone-h, 640px);
+    margin-bottom: calc(var(--phone-lift) + var(--foot-h, 0px) + 24px);
+
+    .phone {
+      height: auto;
+      min-height: var(--search-phone-h, 640px);
+    }
+
+    .screen-body {
+      overflow: visible;
+      margin: 0;
+      padding: 0 0 12px;
+    }
+  }
+}
