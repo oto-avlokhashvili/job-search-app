@@ -45,7 +45,7 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": ["jobup.ge", "www.jobup.ge", "*.up.railway.app", "localhost"]
+              "allowedHosts": ["jobup.ge", "www.jobup.ge", "*.up.railway.app", "*.workers.dev", "localhost"]
             },
             "ssr": {
               "entry": "src/server.ts"
@@ -91,6 +91,14 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "cloudflare": {
+              "outputPath": "dist-cf",
+              "ssr": {
+                "entry": "src/server.worker.ts",
+                "experimentalPlatform": "neutral"
+              },
+              "externalDependencies": ["util", "stream", "zlib", "fs", "buffer", "events", "assert", "path", "crypto"]
             }
           },
           "defaultConfiguration": "production"

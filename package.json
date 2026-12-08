@@ -11,7 +11,10 @@
     "build:prod": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:job-search-app": "node browser/server/server.mjs"
+    "serve:ssr:job-search-app": "node browser/server/server.mjs",
+    "build:cf": "ng build --configuration production,cloudflare",
+    "preview:cf": "npm run build:cf && wrangler dev",
+    "deploy:cf": "npm run build:cf && wrangler deploy"
   },
   "prettier": {
     "printWidth": 100,
@@ -61,6 +64,7 @@
     "@types/node": "^20.17.19",
     "jsdom": "^27.1.0",
     "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
+    "vitest": "^4.0.8",
+    "wrangler": "^4.171.1"
   }
 }

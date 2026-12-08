@@ -1,0 +1,35 @@
+// Cloudflare Workers: the frontend (Angular SSR + the /api proxy), src/server.worker.ts.
+// Build: npm run build:cf   Try locally: npm run preview:cf   Deploy: npm run deploy:cf
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jobup-frontend",
+  "main": "dist-cf/server/server.mjs",
+  "compatibility_date": "2025-11-01",
+  // process.env (API_TARGET, PROXY_SHARED_SECRET) and the Node APIs Angular's server code uses
+  "compatibility_flags": ["nodejs_compat"],
+
+  // The built browser files: served by Cloudflare before the Worker runs
+  "assets": {
+    "directory": "dist-cf/browser",
+    "binding": "ASSETS"
+  },
+
+  // Not secret. PROXY_SHARED_SECRET is: `npx wrangler secret put PROXY_SHARED_SECRET`
+  "vars": {
+    "API_TARGET": "https://job-search-api-production-545e.up.railway.app"
+  },
+
+  // The /api rate limits from server.ts (period is 10 or 60 seconds). namespace_id: any number unique in the account
+  "ratelimits": [
+    { "name": "API_LIMITER", "namespace_id": "1001", "simple": { "limit": 100, "period": 60 } },
+    { "name": "JOB_LIMITER", "namespace_id": "1002", "simple": { "limit": 45, "period": 60 } }
+  ],
+
+  "observability": { "enabled": true }
+
+  // Once it works on the workers.dev address, the domain (after removing it from Railway):
+  // "routes": [
+  //   { "pattern": "jobup.ge", "custom_domain": true },
+  //   { "pattern": "www.jobup.ge", "custom_domain": true }
+  // ]
+}
