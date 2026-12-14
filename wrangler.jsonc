@@ -16,7 +16,7 @@
 
   // Not secret. PROXY_SHARED_SECRET is: `npx wrangler secret put PROXY_SHARED_SECRET`
   "vars": {
-    "API_TARGET": "https://job-search-api-production-545e.up.railway.app"
+    "API_TARGET": "https://job-search-api-production-1bec5b94.up.railway.app"
   },
 
   // The /api rate limits from server.ts (period is 10 or 60 seconds). namespace_id: any number unique in the account
